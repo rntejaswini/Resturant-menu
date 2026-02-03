@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teju's Restaurant</title>
+  <link rel="icon" type="image/x-icon" href="./My icon.jpeg">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #ffe4ec;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #ff6699;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-bar {
+      text-align: center;
+      margin: 20px 0;
+    }
+
+    .search-bar input {
+      padding: 10px;
+      width: 40%;
+      border: 2px solid #ff6699;
+      border-radius: 10px;
+      outline: none;
+      font-size: 16px;
+    }
+
+    #backToMenuBtn {
+      padding: 8px 15px;
+      background-color: #ff6699;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      display: none;
+      margin-top: 10px;
+    }
+
+    .menu-section {
+      padding: 20px 50px;
+    }
+
+    .menu-section h2 {
+      color: #ff4081;
+      text-decoration: underline;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .dish-card {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      transition: transform 0.2s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .dish-card:hover {
+      transform: scale(1.05);
+    }
+
+    .dish-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+    }
+
+    .dish-info {
+      padding: 10px;
+      text-align: center;
+    }
+
+    .dish-info h4 {
+      margin: 5px 0;
+      color: #ff6699;
+    }
+
+    .dish-info p {
+      color: #444;
+    }
+
+    .price {
+      font-weight: bold;
+      color: #333;
+    }
+
+    .discount {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background-color: #ff4081;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.7);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 15px;
+      width: 60%;
+      max-width: 600px;
+      text-align: center;
+      position: relative;
+      animation: pop 0.3s ease;
+    }
+
+    @keyframes pop {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-content img {
+      width: 80%;
+      border-radius: 10px;
+    }
+
+    .close {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      font-size: 22px;
+      cursor: pointer;
+      color: #ff6699;
+    }
+
+    .order-btn {
+      background-color: #ff6699;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+
+    .order-btn:hover {
+      background-color: #ff4081;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      background-color: #ff6699;
+      color: white;
+      font-weight: bold;
+      margin-top: 40px;
+    }
+
+    /* Order Summary */
+    #orderSummary {
+      padding: 20px 50px;
+      background-color: #fff0f5;
+      margin: 20px 50px;
+      border-radius: 15px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+
+<body>
+  <header>🍴 Teju's Restaurant Menu 🍴</header>
+
+  <div class="search-bar">
+    <input type="text" id="search" placeholder="Search dishes..." onkeyup="searchDish()" />
+    <br>
+    <button id="backToMenuBtn" onclick="backToMenu()">⬅ Back to Menu</button>
+  </div>
+
+  <div id="menuContainer"></div>
+
+  <!-- Order Summary -->
+  <div id="orderSummary">
+    <h2 style="color:#ff4081; text-decoration: underline;">Your Orders</h2>
+    <ul id="orderList" style="list-style: none; padding: 0;"></ul>
+    <p style="font-weight:bold; font-size:18px;">Total Bill: ₹<span id="totalBill">0</span></p>
+  </div>
+
+  <!-- Modal -->
+  <div id="dishModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <h2 id="modalTitle"></h2>
+      <img id="modalImg" src="" alt="Dish Image">
+      <p id="modalDesc"></p>
+      <p class="price">Original Price: ₹<span id="modalPrice"></span></p>
+      <p style="color:green; font-weight:bold;">Discount: <span id="modalDiscount"></span>% OFF</p>
+      <p style="color:#ff4081; font-weight:bold;">Final Price: ₹<span id="modalFinalPrice"></span></p>
+      <button class="order-btn" onclick="placeOrder()">Order Now</button>
+    </div>
+  </div>
+
+  <!-- Font Awesome CDN for social icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+  />
+
+  <footer
+    style="
+      background: linear-gradient(90deg, #ff6699);
+      color: white;
+      text-align: center;
+      padding: 30px;
+      margin-top: 40px;
+      border-radius: 20px 20px 0 0;
+      font-family: 'Poppins', sans-serif;
+    "
+  >
+    <h2 style="margin-bottom: 10px">🍽️ Teju's Restaurant</h2>
+    <p style="font-size: 18px; margin-bottom: 2px">
+      “Delicious food made with love — delivered hot and fresh to your doorstep!”
+    </p>
+    <p style="font-size: 15px; margin-bottom: 10px">
+      📞 Contact us:
+      <a href="tel:+919663793581" style="color: white; text-decoration: underline">+91 96637 93581</a> |
+      📧
+      <a href="mailto:rntejaswini03@gmail.com" style="color: white; text-decoration: underline">rntejaswini03@gmail.com</a>
+    </p>
+    <div style="margin-top: 20px; font-size: 22px">
+      <a href="https://www.facebook.com/" target="_blank" style="color: white; margin: 0 15px"><i class="fab fa-facebook-f"></i></a>
+      <a href="https://twitter.com/" target="_blank" style="color: white; margin: 0 15px"><i class="fab fa-twitter"></i></a>
+      <a href="https://www.instagram.com/" target="_blank" style="color: white; margin: 0 15px"><i class="fab fa-instagram"></i></a>
+      <a href="https://www.youtube.com/" target="_blank" style="color: white; margin: 0 15px"><i class="fab fa-youtube"></i></a>
+      <a href="https://www.google.com/maps" target="_blank" style="color: white; margin: 0 15px"><i class="fas fa-map-marker-alt"></i></a>
+    </div>
+    <hr style="margin: 25px auto; width: 80%; border: 1px solid rgba(255, 255, 255, 0.3);" />
+    <p style="font-size: 14px; margin-top: 10px">
+      © 2025 Teju's Restaurant | Designed by <b>Tejaswini R N</b> 
+    </p>
+  </footer>
+
+  <script>
+    const menuData = {
+      "Ricebaths": [
+        { name: "Vangi Bath", price: 30, img: "Vangi bath.jpg", desc: "A spicy and tangy brinjal rice bath rich with roasted masala flavors.", discount: 10 },
+        { name: "BisiBele Bath", price: 40, img: "BisiBele bath.jpeg", desc: "A Karnataka delicacy made with rice, lentils, tamarind, and spices.", discount: 5 },
+        { name: "Capsicum Bath", price: 60, img: "Capsicum bath.jpg", desc: "Colorful bell peppers stir-fried with rice and aromatic masala.", discount: 15 },
+        { name: "Cabbage Bath", price: 35, img: "Cabbage bath.jpeg", desc: "Healthy rice dish with finely chopped cabbage and spices.", discount: 10 },
+        { name: "Tomato Bath", price: 10, img: "Tomato bath.jpg", desc: "Tangy rice made with juicy tomatoes and aromatic spices.", discount: 5 },
+        { name: "Palak Bath", price: 20, img: "Palak bath.jpeg", desc: "Wholesome rice blended with spinach puree and mild spices.", discount: 20 }
+      ],
+      "Desserts": [
+        { name: "Sponge Cake", price: 100, img: "Sponge Cake.jpg", desc: "Soft, fluffy cake perfect with tea or whipped cream.", discount: 10 },
+        { name: "Cheese Cake", price: 65, img: "Cheese Cake.jpg", desc: "Creamy dessert with smooth cheese filling.", discount: 15 },
+        { name: "Chocolate Cake", price: 100, img: "Chocolate Cake.jpg", desc: "Rich, moist chocolate layers with decadent frosting.", discount: 20 },
+        { name: "CupCake", price: 10, img: "Cupcake.jpg", desc: "Mini sweet treat topped with colorful icing.", discount: 5 },
+        { name: "Pineapple Cake", price: 25, img: "Pineapple Cake.Webp", desc: "Moist cake infused with pineapple flavor.", discount: 10 }
+      ],
+      "Juices": [
+        { name: "Orange Juice", price: 100, img: "Orange Juice.jpeg", desc: "Freshly squeezed oranges rich in vitamin C.", discount: 10 },
+        { name: "Watermelon Juice", price: 80, img: "Watermelon Juice.jpg", desc: "Refreshing juice made from chilled watermelons.", discount: 15 },
+        { name: "Grapes Juice", price: 100, img: "Grapes Juice.jpg", desc: "Sweet, tangy grape juice full of antioxidants.", discount: 10 },
+        { name: "Mango Juice", price: 80, img: "Mango Juice.jpeg", desc: "Tropical delight made with ripe mangoes.", discount: 10 },
+        { name: "Strawberry Juice", price: 85, img: "Strawberry Juice.jpg", desc: "Sweet, pink juice made with fresh strawberries.", discount: 20 }
+      ],
+      "Cookies": [
+        { name: "Peanut Butter Cookies", price: 100, img: "Peanut Butter Cookies.jpg", desc: "Soft cookies with rich peanut butter flavor.", discount: 10 },
+        { name: "Sugar Cookies", price: 80, img: "Sugar Cookies.jpg", desc: "Crisp buttery cookies sprinkled with sugar.", discount: 15 },
+        { name: "Oreos", price: 100, img: "Oreos.jpeg", desc: "Classic chocolate sandwich cookies with cream filling.", discount: 5 },
+        { name: "Coconut Macaroons", price: 80, img: "Coconut Macaroons.webp", desc: "Chewy cookies made from coconut and condensed milk.", discount: 10 },
+        { name: "Brownie Bars", price: 80, img: "Brownie Bars.jpg", desc: "Fudgy chocolate brownies cut into bars.", discount: 15 }
+      ]
+    };
+
+    let currentDish = null;
+    let orders = [];
+    let totalBill = 0;
+
+    function displayMenu() {
+      const container = document.getElementById("menuContainer");
+      container.innerHTML = "";
+      for (let category in menuData) {
+        let section = `<div class='menu-section'><h2>${category}</h2><div class='menu-grid'>`;
+        menuData[category].forEach(dish => {
+          section += `
+            <div class="dish-card" onclick="openModal('${dish.name}','${dish.img}','${dish.desc}',${dish.price},${dish.discount})">
+              <span class="discount">${dish.discount}% OFF</span>
+              <img src="${dish.img}" alt="${dish.name}">
+              <div class="dish-info">
+                <h4>${dish.name}</h4>
+                <p class="price">₹${dish.price}</p>
+              </div>
+            </div>`;
+        });
+        section += "</div></div>";
+        container.innerHTML += section;
+      }
+    }
+
+    function openModal(name, img, desc, price, discount) {
+      currentDish = { name, price, discount };
+      const finalPrice = (price - (price * discount / 100)).toFixed(2);
+      document.getElementById("modalTitle").innerText = name;
+      document.getElementById("modalImg").src = img;
+      document.getElementById("modalDesc").innerText = desc;
+      document.getElementById("modalPrice").innerText = price;
+      document.getElementById("modalDiscount").innerText = discount;
+      document.getElementById("modalFinalPrice").innerText = finalPrice;
+      document.getElementById("dishModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("dishModal").style.display = "none";
+    }
+
+    function placeOrder() {
+      const deliveryTime = Math.floor(Math.random() * 20) + 10;
+      const finalPrice = (currentDish.price - (currentDish.price * currentDish.discount / 100)).toFixed(2);
+      orders.push({name: currentDish.name, price: finalPrice});
+      totalBill += parseFloat(finalPrice);
+
+      // Update order list
+      const orderList = document.getElementById("orderList");
+      const li = document.createElement("li");
+      li.textContent = `${currentDish.name} - ₹${finalPrice}`;
+      orderList.appendChild(li);
+
+      document.getElementById("totalBill").innerText = totalBill.toFixed(2);
+
+      alert(`Your order for ${currentDish.name} is confirmed!\nIt will reach you in approximately ${deliveryTime} minutes.\nThank you for ordering from Teju’s Restaurant 🍴`);
+      closeModal();
+    }
+
+    function searchDish() {
+      const query = document.getElementById("search").value.toLowerCase();
+      const backBtn = document.getElementById("backToMenuBtn");
+
+      if (query === "") {
+        displayMenu();
+        backBtn.style.display = "none";
+        return;
+      }
+
+      backBtn.style.display = "inline-block";
+
+      const cards = document.querySelectorAll(".dish-card");
+      cards.forEach(card => {
+        const name = card.querySelector("h4").innerText.toLowerCase();
+        card.style.display = name.includes(query) ? "block" : "none";
+      });
+    }
+
+    function backToMenu() {
+      document.getElementById("search").value = "";
+      displayMenu();
+      document.getElementById("backToMenuBtn").style.display = "none";
+    }
+
+    window.onload = displayMenu;
+  </script>
+</body>
+</html>
